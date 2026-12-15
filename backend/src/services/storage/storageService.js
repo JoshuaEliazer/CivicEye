@@ -1,3 +1,5 @@
+﻿import 'dotenv/config';
+import { CloudinaryStorageService } from './cloudinaryStorageService.js';
 import {
   LocalStorageService,
   StorageError,
@@ -29,8 +31,8 @@ class StorageService {
       // Placeholders for future cloud providers (Phase 12+)
       // case 's3':
       //   return new S3StorageService();
-      // case 'cloudinary':
-      //   return new CloudinaryStorageService();
+      case 'cloudinary':
+        return new CloudinaryStorageService();
       default:
         console.warn(`[StorageService] Unknown STORAGE_TYPE '${type}'. Defaulting to 'local'.`);
         return new LocalStorageService();
@@ -130,3 +132,4 @@ export {
 };
 
 export default storageService;
+

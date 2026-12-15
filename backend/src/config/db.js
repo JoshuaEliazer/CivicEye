@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+﻿import mongoose from 'mongoose';
 
 // Connection event listeners
 mongoose.connection.on('connected', () => {
@@ -17,7 +17,7 @@ export const connectDB = async () => {
   const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/civiceye';
   try {
     const conn = await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 30000,
     });
     console.log(`[MongoDB] Connected: ${conn.connection.host}/${conn.connection.name}`);
     return true;
@@ -48,3 +48,4 @@ export const pingDB = async () => {
     return { ok: false, error: error.message };
   }
 };
+

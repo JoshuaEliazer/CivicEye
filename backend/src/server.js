@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
@@ -16,6 +16,12 @@ import { apiLimiter } from './middleware/rateLimiter.js';
 dotenv.config();
 
 const app = express();
+
+const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+
+if (Number.isInteger(trustProxyHops) && trustProxyHops > 0) {
+  app.set('trust proxy', trustProxyHops);
+}
 const PORT = process.env.PORT || 5000;
 
 // Security: Disable X-Powered-By header to prevent server fingerprinting
@@ -30,7 +36,7 @@ const getCorsOrigin = () => {
   if (process.env.FRONTEND_URL && process.env.FRONTEND_URL.trim() !== '') {
     return process.env.FRONTEND_URL.trim();
   }
-  return '*';
+  return process.env.NODE_ENV === 'production' ? false : '*';
 };
 
 // Security: Apply defensive HTTP headers across all incoming requests
@@ -103,7 +109,12 @@ let server = null;
 
 // Start Server and connect to DB
 const startServer = async () => {
-  await connectDB();
+  const dbConnected = await connectDB();
+
+  if (!dbConnected && process.env.NODE_ENV === 'production') {
+    console.error('[CivicEye] Database connection failed. Server startup aborted.');
+    process.exit(1);
+  }
   server = app.listen(PORT, () => {
     console.log(`[CivicEye Backend] Server running on http://localhost:${PORT}`);
     console.log(`[CivicEye Backend] Health check at http://localhost:${PORT}/api/health`);
@@ -140,3 +151,5 @@ process.on('SIGINT', () => handleShutdown('SIGINT'));
 startServer();
 
 export default app;
+
+

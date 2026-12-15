@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Lightweight, in-memory sliding-window Rate Limiter Middleware for CivicEye.
  * Protects against brute-force attacks, DDoS, and API resource exhaustion
  * without requiring external dependencies or external cache infrastructure.
@@ -43,9 +43,8 @@ class InMemoryRateLimiter {
       }
 
       const clientIp =
-        req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
-        req.socket?.remoteAddress ||
         req.ip ||
+        req.socket?.remoteAddress ||
         '127.0.0.1';
 
       const now = Date.now();
@@ -130,3 +129,4 @@ export default {
   submissionLimiter,
   InMemoryRateLimiter,
 };
+

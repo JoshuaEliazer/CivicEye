@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+﻿import mongoose from 'mongoose';
 
 const detectionSchema = new mongoose.Schema(
   {
@@ -223,7 +223,7 @@ complaintSchema.index({ status: 1, issueType: 1, createdAt: -1 });
 complaintSchema.index({ status: 1, resolvedAt: 1, createdAt: 1 });
 
 // Pre-validate hook to sync user and userId, and synchronize location fields
-complaintSchema.pre('validate', function (next) {
+complaintSchema.pre('validate', function () {
   // Sync user and userId
   if (!this.user && this.userId) {
     this.user = this.userId;
@@ -256,9 +256,9 @@ complaintSchema.pre('validate', function (next) {
     }
   }
 
-  next();
 });
 
 const Complaint = mongoose.model('Complaint', complaintSchema);
 
 export default Complaint;
+
