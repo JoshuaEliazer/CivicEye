@@ -1,257 +1,350 @@
-# CivicEye – AI-Based Civic Issue Reporting System (V1.0)
+<div align="center">
 
-[![CivicEye CI Pipeline](https://github.com/JoshuaEliazer/CivicEye/actions/workflows/ci.yml/badge.svg)](https://github.com/JoshuaEliazer/CivicEye/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Release](https://img.shields.io/badge/Release-V1.0.0-green.svg)](https://github.com/JoshuaEliazer/CivicEye/releases/tag/v1.0.0)
+# CivicEye
 
-CivicEye is an end-to-end full-stack Machine Learning application that empowers citizens to report urban civic infrastructure hazards (potholes, water/drainage leakage, and garbage accumulation) through real-time computer vision powered by **Ultralytics YOLO26**, automated triage, interactive mapping, and comprehensive municipal administrative analytics.
+### AI-Powered Civic Issue Reporting System
+
+**Detect. Report. Resolve. Build smarter cities.**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-CivicEye-16a34a?style=for-the-badge&logo=vercel)](https://civic-eye-self.vercel.app)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/JoshuaEliazer/CivicEye)
+[![API Docs](https://img.shields.io/badge/API-Swagger-009688?style=for-the-badge&logo=fastapi)](https://civiceye-ml.onrender.com/docs)
+
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express.js-4-000000?logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
+![YOLO](https://img.shields.io/badge/Ultralytics-YOLO26n-111F68?logo=ultralytics)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-Storage-3448C5?logo=cloudinary)
+![Leaflet](https://img.shields.io/badge/Leaflet-Maps-199900?logo=leaflet&logoColor=white)
+
+</div>
 
 ---
 
-## 1. Problem Statement & Solution
+## Overview
 
-### The Problem
-Urban municipalities struggle with delayed complaint intake, vague issue descriptions, manual inspection bottlenecks, and poor communication with reporting citizens. Citizens lack transparency into complaint status, while municipal engineers lack aggregated spatial data to prioritize road and drainage repairs.
+CivicEye is an AI-powered full-stack web application designed to simplify the reporting and management of civic infrastructure issues. Citizens can upload photographic evidence, receive AI-assisted issue classification, mark the location on an interactive map and track their complaints. Administrators can review reports and manage their resolution lifecycle through a centralized dashboard.
 
-### The Solution
-CivicEye automates civic incident intake and lifecycle management:
-1. **AI-Assisted Triage**: Computer-vision analysis automatically identifies defect types and scores confidence upon image upload.
-2. **Geographic Precision**: Captures exact GPS coordinates and renders interactive maps with OpenStreetMap and Leaflet.
-3. **Citizen Transparency**: Automated notifications inform citizens as municipal crews review, service, and resolve issues.
-4. **Municipal Command Center**: City administrators access centralized complaint queues, status management, spatial maps, and analytics with PII-free CSV reporting.
+The system combines a MERN application with a separate Python-based computer vision microservice using a custom fine-tuned Ultralytics YOLO26n object detection model.
 
----
+## Live Links
 
-## 2. Architecture Overview
+| Service | Link |
+| :--- | :--- |
+| Live web application | [Launch CivicEye](https://civic-eye-self.vercel.app) |
+| Express REST API | [Backend API](https://civiceye-backend-ni9o.onrender.com/) |
+| Backend health | [Database connectivity](https://civiceye-backend-ni9o.onrender.com/api/health) |
+| ML proxy health | [Backend-to-ML connectivity](https://civiceye-backend-ni9o.onrender.com/api/ml/health) |
+| FastAPI ML service | [Model health](https://civiceye-ml.onrender.com/health) |
+| Interactive API documentation | [Swagger UI](https://civiceye-ml.onrender.com/docs) |
+| Source code | [GitHub repository](https://github.com/JoshuaEliazer/CivicEye) |
 
-```text
-                    ┌─────────────────┐
-                    │ React Frontend  │ (Vite, Leaflet, Axios)
-                    └────────┬────────┘
-                             │ HTTP/REST (Port 5173 / Port 80)
-                             ▼
-                    ┌─────────────────┐
-                    │ Express Backend │ (Node.js, JWT, Multer)
-                    └───────┬─┬───────┘
-                            │ │ HTTP/REST (Port 5000)
-                ┌───────────┘ └─────────────┐
-                │                           │
-                ▼                           ▼
-        ┌──────────────┐            ┌────────────────┐
-        │   MongoDB    │            │ Python FastAPI │
-        └──────────────┘            └───────┬────────┘
-        (Port 27017)                        │
-                                            ▼
-                                    ┌─────────────────┐
-                                    │   YOLO26n       │
-                                    │ Pretrained /    │
-                                    │ Custom Weights  │
-                                    └─────────────────┘
+> **Hosting note:** Render free-tier services may take time to wake up after inactivity. The first API or AI prediction request may be slower than subsequent requests.
+
+## Key Features
+
+| Module | Capabilities |
+| :--- | :--- |
+| Authentication | User registration, login, JWT authentication and role-based access |
+| AI detection | Image-based pothole, water leakage and garbage detection with confidence scores and bounding boxes |
+| Civic reporting | Image evidence, issue category, description and geographic location |
+| Interactive maps | Leaflet-based location selection and complaint visualization |
+| Citizen dashboard | Complaint history, status tracking, search, filters and map/card views |
+| Admin dashboard | Complaint review, management, status updates and analytics |
+| Notifications | Complaint-related updates |
+| Cloud storage | Persistent image storage using Cloudinary with protected backend retrieval |
+| Health monitoring | Backend, database and ML service health endpoints |
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    U[Citizen / Administrator] --> F[React + Vite + Leaflet<br/>Vercel]
+    F -->|HTTPS REST API / JWT| B[Node.js + Express<br/>Render]
+    B -->|Mongoose| D[(MongoDB Atlas)]
+    B -->|Image storage| C[Cloudinary]
+    B -->|Multipart image request| M[FastAPI ML Service<br/>Render]
+    M --> Y[Custom YOLO26n Model]
+    Y -->|Class / confidence / bounding boxes| M
+    M -->|Prediction JSON| B
+    B -->|API response| F
 ```
 
-> [!IMPORTANT]
-> **Strict Architectural Boundary**: The React browser client NEVER communicates directly with MongoDB or the FastAPI ML service. All requests are securely authenticated, validated, and proxied through the Express API gateway.
+## Technology Stack
 
----
+| Layer | Technologies |
+| :--- | :--- |
+| Frontend | React 18, Vite 8, Axios, Leaflet, React Leaflet, Lucide React |
+| Backend | Node.js 24, Express.js, Mongoose, Multer, JWT, bcryptjs |
+| Database | MongoDB Atlas; local MongoDB for development |
+| AI / ML | Python, FastAPI, Ultralytics YOLO26n, PyTorch, OpenCV, Pillow |
+| Image storage | Cloudinary; local storage provider for development |
+| Deployment | Vercel, Render |
+| DevOps | Git, GitHub, GitHub Actions CI configuration, Docker and Docker Compose configuration |
 
-## 3. Technology Stack
+## AI Model
 
-- **Frontend**: React 18, Vite 5, JavaScript (ES Modules), Axios, React Router 6, Leaflet 1.9, OpenStreetMap, Vanilla CSS.
-- **Backend**: Node.js 20, Express 4, Mongoose 8, JSON Web Tokens (`jsonwebtoken`), Bcrypt (`bcryptjs`), Multer.
-- **Database**: MongoDB 7.0 for persistent storage of users, complaints, and notifications.
-- **Machine Learning**: Python 3.11, FastAPI, Uvicorn, Ultralytics YOLO26 (`yolo26n.pt` baseline), PyTorch 2.2 CPU, OpenCV.
-- **Deployment & Containers**: Docker, Multi-stage Dockerfiles, Docker Compose, Nginx Alpine reverse proxy.
-- **CI/CD Pipeline**: GitHub Actions (`.github/workflows/ci.yml`).
+The ML microservice uses a custom fine-tuned YOLO26n checkpoint to identify civic issues from uploaded images.
 
----
+| Class ID | Issue category |
+| :---: | :--- |
+| 0 | Pothole |
+| 1 | Leakage |
+| 2 | Garbage |
 
-## 4. Target Civic Issue Classes
+| Model configuration | Value |
+| :--- | :--- |
+| Architecture | Ultralytics YOLO26 |
+| Variant | YOLO26n |
+| Custom checkpoint | `ml-service/model/civiceye_yolo26n_v1.pt` |
+| Confidence threshold | `0.50` |
+| Uncertain threshold | `0.05` (current diagnostic setting) |
+| Inference interface | FastAPI multipart image upload |
+| Supported image formats | JPEG, PNG, WebP |
 
-```text
-0: pothole
-1: leakage
-2: garbage
+> **Model limitations:** AI predictions are advisory and may be incorrect, especially at low confidence. Model accuracy evaluation, dataset refinement and confidence calibration are ongoing. No validated accuracy or mAP figures are claimed.
+
+## Application Workflow
+
+1. Register or sign in to CivicEye.
+2. Upload an image of a civic issue.
+3. Obtain an AI-assisted classification and confidence score.
+4. Review the suggested category and provide complaint details.
+5. Select the issue location on the interactive map.
+6. Submit the complaint; metadata is stored in MongoDB and image evidence in Cloudinary in the cloud deployment.
+7. Track the complaint through the citizen dashboard.
+8. Administrators review complaints and update their resolution status.
+
+```mermaid
+flowchart LR
+    A[Submitted] --> B[Under Review]
+    B --> C[In Progress]
+    C --> D[Resolved]
+    B --> E[Rejected]
+    C --> E
 ```
 
----
+## Repository Structure
 
-## 5. Development Phases & Milestones
+```text
+CivicEye/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   └── App.jsx
+│   ├── package.json
+│   ├── vite.config.js
+│   └── vercel.json
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   └── server.js
+│   ├── test/
+│   └── package.json
+├── ml-service/
+│   ├── model/
+│   ├── main.py
+│   └── requirements.txt
+├── docs/
+├── .github/workflows/
+├── docker-compose.yml
+└── README.md
+```
 
-- **Phase 1**: Project Setup & Foundation
-- **Phase 2**: MongoDB & Backend Models (Completed — see [docs/database.md](docs/database.md))
-- **Phase 3**: YOLO26 Dataset & Pipeline (Completed — see [docs/dataset.md](docs/dataset.md))
-- **Phase 4**: FastAPI ML Service (Completed — see [docs/ml.md](docs/ml.md))
-- **Phase 5**: Express ↔ FastAPI ML Integration (Completed — see [docs/api.md](docs/api.md))
-- **Phase 6**: Authentication & Session Management
-- **Phase 7**: Civic Complaint Reporting & Persistence
-- **Phase 8**: Municipal Admin Dashboard & Triage (Completed — see [docs/admin.md](docs/admin.md))
-- **Phase 9**: Maps, Geolocation & Civic Issue Visualization (Completed — see [docs/maps.md](docs/maps.md))
-- **Phase 10**: User Dashboard & Complaint History (Completed — see [docs/dashboard.md](docs/dashboard.md))
-- **Phase 11**: Image Storage & Media Management (Completed — see [docs/image-storage.md](docs/image-storage.md))
-- **Phase 12**: Notifications & Complaint Status Updates (Completed — see [docs/notifications.md](docs/notifications.md))
-- **Phase 13**: Analytics, Reporting & City Insights (Completed — see [docs/analytics.md](docs/analytics.md))
-- **Phase 14**: Production Deployment, Containerization & CI/CD Pipeline (Completed — see [docs/deployment.md](docs/deployment.md))
-- **Phase 15**: Security & Performance Hardening (Completed — see [docs/security-hardening.md](docs/security-hardening.md))
-- **Phase 16**: Final Release & Project Completion — **CivicEye V1.0** (Completed — see [docs/v1-release-report.md](docs/v1-release-report.md))
-
----
-
-## 6. End-to-End Demonstration Walkthrough
-
-CivicEye supports two primary operational personas:
-
-### Citizen Journey
-1. **Register / Login**: Citizen signs up or logs into their account; a secure 24h JWT token is stored in `localStorage`.
-2. **Capture & File Issue**: Citizen clicks "Report Issue", uploads a photo, clicks "Use My Location" or drops a pin on the Leaflet map, and writes a brief description.
-3. **AI Inference**: The image is analyzed via Express → FastAPI → YOLO26. The identified category and confidence score are automatically attached.
-4. **Complaint ID & Persistence**: The complaint is assigned a human-readable identifier (e.g. `CE-2026-000005`) and saved to MongoDB.
-5. **Dashboard Tracking**: The citizen tracks the issue on their dashboard (`submitted` → `under_review` → `in_progress` → `resolved`).
-6. **In-App Notifications**: The citizen receives instant notification badges when the complaint is filed and whenever an administrator updates its progress.
-
-### Municipal Administrator Journey
-1. **Admin Login**: Municipal engineer logs into `/admin` using authorized administrative credentials.
-2. **Triage Queue**: Admin inspects incoming complaints, searches by keyword or complaint ID, and filters by status or issue type.
-3. **Detail & Media Inspection**: Admin reviews high-resolution uploaded images served via authenticated endpoints.
-4. **Status Dispatch**: Admin updates the complaint status (e.g., `in_progress` with notes: "Repair crew dispatched").
-5. **Spatial Visualization**: Admin inspects city-wide complaint hotspots across an interactive map.
-6. **City Insights**: Admin views real-time statistics (resolution rates, average resolution time in hours, category distributions) and exports audit-ready CSV reports.
-
----
-
-## 7. Local Development Setup
-
-To run CivicEye locally on your workstation:
+## Local Development
 
 ### Prerequisites
-- Node.js 20+
-- Python 3.11+
-- MongoDB 7.0+ (running locally on port `27017`)
 
-### 1. Python FastAPI ML Service
+- Git and Node.js 24.x
+- Python compatible with the installed PyTorch and Ultralytics packages
+- MongoDB running locally, or a MongoDB Atlas connection
+- Custom model checkpoint (included in the repository)
+
+### 1. Clone the repository
+
 ```bash
-cd ml-service
-python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
-# Verify: GET http://127.0.0.1:8000/health
+git clone https://github.com/JoshuaEliazer/CivicEye.git
+cd CivicEye
 ```
 
-### 2. Node.js Express REST API Backend
+### 2. Configure the backend
+
+Create `backend/.env` with development settings. Replace the JWT placeholder with a securely generated random secret.
+
+```dotenv
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb://127.0.0.1:27017/civiceye
+JWT_SECRET=replace_with_a_secure_random_secret
+JWT_EXPIRES_IN=7d
+ML_SERVICE_URL=http://127.0.0.1:8000
+ML_SERVICE_TIMEOUT_MS=120000
+CORS_ORIGIN=http://localhost:5173
+STORAGE_TYPE=local
+```
+
+In terminal 1, from the repository root:
+
 ```bash
 cd backend
-npm install
+npm ci
 npm run dev
-# Verify: GET http://localhost:5000/api/health
 ```
 
-### 3. React Frontend
+### 3. Start the ML service
+
+In terminal 2, from the repository root (Windows PowerShell):
+
+```powershell
+cd ml-service
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+$env:MODEL_PATH = "model/civiceye_yolo26n_v1.pt"
+$env:CONFIDENCE_THRESHOLD = "0.50"
+$env:UNCERTAIN_THRESHOLD = "0.05"
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+On macOS/Linux, activate with `source .venv/bin/activate` and use `export` for environment variables.
+
+### 4. Start the frontend
+
+Create `frontend/.env`:
+
+```dotenv
+VITE_API_URL=http://localhost:5000/api
+```
+
+In terminal 3, from the repository root:
+
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
-# Access: http://localhost:5173
 ```
 
----
+| Local service | Address |
+| :--- | :--- |
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:5000 |
+| ML service | http://localhost:8000 |
+| ML Swagger UI | http://localhost:8000/docs |
 
-## 8. Production Container Setup (Docker Compose)
+## API Reference
 
-CivicEye includes production container specifications orchestrated through Docker Compose:
-- **`civiceye-frontend`**: Alpine Nginx serving compiled React SPA and reverse proxying `/api/`.
-- **`civiceye-backend`**: Node.js 20 Alpine executing as non-root `node` user.
-- **`civiceye-ml-service`**: Python 3.11 slim running Uvicorn as non-root `appuser`.
-- **`civiceye-mongodb`**: MongoDB 7.0 database engine with health check and persistent volumes.
+Selected verified service endpoints and application routes:
+
+| Method | Service | Endpoint | Purpose |
+| :--- | :--- | :--- | :--- |
+| GET | Express | `/` | API information |
+| GET | Express | `/api/health` | Backend and database health |
+| GET | Express | `/api/ml/health` | ML connectivity |
+| POST | Express | `/api/auth/login` | User authentication |
+| GET | Express | `/api/complaints/:id` | Complaint details (authorized access) |
+| GET | Express | `/api/complaints/:id/image` | Protected complaint image |
+| GET | FastAPI | `/health` | Model availability and configuration |
+| POST | FastAPI | `/predict` | Image inference |
+| GET | FastAPI | `/docs` | Interactive API documentation |
+
+Example direct inference request:
 
 ```bash
-# 1. Prepare environment variables
-cp .env.example .env
-
-# 2. Build and launch services
-docker compose up -d --build
-
-# 3. Access endpoints
-# Frontend: http://localhost:5173
-# Backend:  http://localhost:5000/api/health
-# ML:       http://localhost:8000/health
+curl -X POST -F "file=@issue.jpg" https://civiceye-ml.onrender.com/predict
 ```
 
----
+## Cloud Deployment
 
-## 9. Automated Testing & Verification
+| Component | Platform | Configuration |
+| :--- | :--- | :--- |
+| Frontend | Vercel | Root: `frontend`; build: `npm run build`; output: `dist` |
+| Backend | Render | Root: `backend`; build: `npm ci`; start: `npm start` |
+| ML service | Render | Root: `ml-service`; FastAPI/Uvicorn; CPU inference |
+| Database | MongoDB Atlas | Database: `civiceye` |
+| Images | Cloudinary | Authenticated image storage |
 
-CivicEye includes 15 automated test suites spanning all development phases:
+Frontend production environment:
+
+```dotenv
+VITE_API_URL=https://civiceye-backend-ni9o.onrender.com/api
+```
+
+Backend production configuration uses `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV`, `ML_SERVICE_URL`, `ML_SERVICE_TIMEOUT_MS`, `CORS_ORIGIN`, `STORAGE_TYPE` and the three Cloudinary credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`). Set `STORAGE_TYPE=cloudinary` for cloud storage and restrict `CORS_ORIGIN` to the deployed frontend origin.
+
+Never commit credentials or place backend secrets in Vite environment variables.
+
+## Testing and Validation
 
 ```bash
-# Phase 2: Database & Model Verification
-node backend/test/dbVerification.js
+# Backend (from backend/; use an isolated test database)
+npm ci
+npm audit
+npm test
 
-# Phase 4: FastAPI ML Service API & Inference
-python ml-service/test_api.py
-
-# Phase 5: Express <-> FastAPI Proxy & Timeouts
-node backend/test/mlIntegrationTest.js
-
-# Phase 6: Authentication, Bcrypt Hashing & JWT
-node backend/test/authTest.js
-
-# Phase 7: Complaint Creation, Validation & Persistence
-node backend/test/complaintTest.js
-
-# Phase 8: Admin Dashboard, Triage & Status Updates
-node backend/test/adminTest.js
-
-# Phase 9: Maps, GPS Coordinates & Boundaries
-node backend/test/locationTest.js
-
-# Phase 10: Citizen Dashboard & Complaint History
-node backend/test/userDashboardTest.js
-
-# Phase 11: Media Storage, Streaming & Path Traversal
-node backend/test/imageStorageTest.js
-
-# Phase 12: Notifications, Status Changes & Read Flags
-node backend/test/notificationTest.js
-
-# Phase 13: Analytics, Filtering, Trends & CSV Export
-node backend/test/analyticsTest.js
-
-# Phase 14: Container Deployment & Configuration
-node backend/test/deploymentTest.js
-
-# Phase 15: Security & Boundary Defense (32 scenarios)
-node backend/test/securityTest.js
-
-# Phase 15: Performance & Resource Bounding (11 scenarios)
-node backend/test/performanceTest.js
-
-# Phase 16: Complete End-to-End System Journey (12 steps)
-node backend/test/finalE2ETest.js
-
-# Frontend Production Bundle Build
-cd frontend && npm run build
+# Frontend (from frontend/)
+npm ci
+npm audit
+npm run build
 ```
 
+### Deployment validation status
+
+- [x] Frontend production build and cloud API URL verification
+- [x] Frontend and backend npm audits reported zero vulnerabilities at deployment verification
+- [x] MongoDB Atlas connectivity and database ping
+- [x] Backend-to-ML service connectivity
+- [x] Custom YOLO26n checkpoint loading
+- [x] Standalone Cloudinary upload, retrieval and deletion tests
+- [x] Frontend deployment and service connectivity
+- [ ] Comprehensive end-to-end regression testing
+- [ ] Real-world model accuracy evaluation and calibration
+
+## Security
+
+The application includes JWT authentication, role-based authorization, password hashing, upload validation, rate limiting, security headers, configurable CORS and authenticated cloud image storage. Further production hardening includes restricted Atlas network access, ML endpoint protection, proxy configuration review and eliminating authentication tokens from image URLs. A clean dependency audit is not a guarantee of application security.
+
+## Sustainable Development Goals
+
+| SDG | Alignment |
+| :--- | :--- |
+| **SDG 11 — Sustainable Cities and Communities** | Primary goal: smarter civic issue reporting and infrastructure management |
+| SDG 9 — Industry, Innovation and Infrastructure | AI-assisted infrastructure monitoring |
+| SDG 6 — Clean Water and Sanitation | Reporting water leakage |
+| SDG 12 — Responsible Consumption and Production | Reporting unmanaged waste |
+
+## Future Enhancements
+
+- Expand and balance the training dataset with diverse real-world civic issue images.
+- Evaluate precision, recall, mAP and per-class confusion matrices.
+- Improve low-confidence prediction handling and human verification.
+- Strengthen cloud security, monitoring and service reliability.
+- Explore duplicate complaint detection and geographic issue prioritization.
+- Extend municipal integration and resolution analytics.
+
+## Contributing
+
+Fork the repository, create a feature branch, test your changes and submit a pull request. Do not include secrets, private citizen data or unnecessary generated files.
+
+## Acknowledgements
+
+Built using React, Express, MongoDB, FastAPI, Ultralytics, Leaflet, Cloudinary, Vercel and Render.
+
 ---
 
-## 10. Security & Performance Features
+<div align="center">
 
-- **JWT Defense**: Strict 3-segment structure check, 24-hour expiration, and dynamic secret validation.
-- **Role Isolation & IDOR Defense**: Citizen B cannot view or modify Citizen A's complaints, images, or notifications (HTTP 403 `FORBIDDEN`). Ordinary citizens cannot access administrative endpoints.
-- **Upload Containment**: 10MB upload limit, MIME whitelisting, randomized safe filenames, and path traversal prevention via `path.resolve` directory containment.
-- **HTTP Security**: Enforced `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `X-XSS-Protection: 0`, `Referrer-Policy`, and suppression of `X-Powered-By`.
-- **Sliding-Window Rate Limiting**: In-memory rate limiting guards general API (500 req/15m), auth (30 req/15m), and uploads (60 uploads/15m) with automatic memory pruning.
-- **MongoDB Indexing**: Compound indexes on `{ user: 1, createdAt: -1 }`, `{ status: 1, issueType: 1, createdAt: -1 }`, and `{ user: 1, isRead: 1, createdAt: -1 }`.
-- **Lean Queries**: Applied `.lean()` across all read-heavy routes to bypass Mongoose document hydration.
+**CivicEye — Empowering citizens through AI and technology.**
 
----
+[Live Application](https://civic-eye-self.vercel.app) · [Source Code](https://github.com/JoshuaEliazer/CivicEye) · [API Documentation](https://civiceye-ml.onrender.com/docs)
 
-## 11. Known Limitations
-
-1. **Docker Host Runtime**: Docker Desktop / Docker CLI is unavailable on this local Windows host (`docker : The term 'docker' is not recognized`). Runtime container execution is marked as `BLOCKED — Docker Engine/Desktop unavailable on local host`. All Dockerfiles, compose manifests, and security parameters were validated statically.
-2. **ML Baseline Weights**: Pretrained YOLO26n baseline is actively utilized. When custom fine-tuned weights for specific civic defects are trained, they can be dropped into `ml-service/model/` without modifying code.
-3. **Notification Delivery**: Notifications are stored and delivered within the web application. External push notifications (SMS, WhatsApp, Email) are not implemented in V1.
-4. **Single-Node Rate Limiter**: The sliding-window rate limiter stores state in-memory per Node process. In multi-node distributed environments, a Redis store should be attached.
-
----
-
-## 12. License
-
-This project is licensed under the MIT License — see the LICENSE file for details.
+</div>
